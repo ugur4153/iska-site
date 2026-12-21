@@ -551,3 +551,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form__error a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .hero__bg, .hero__ticks { animation: heroDrift 36s ease-in-out infinite alternate !important; } .hero__tick { animation: tickPop 3.6s ease forwards !important; } .hero__tick svg { animation: tickDraw .5s .25s ease-out forwards !important; } }
+
+/* ---------- Hakkımızda ---------- */
+.about__layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+.about h2 em { font-style: italic; color: var(--leaf); }
+.about__text p { color: var(--ink-2); line-height: 1.75; margin-bottom: 16px; }
+.about__facts { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; padding: 0; }
+.about__facts li { background: var(--cream); border: 1px solid rgba(40,104,24,.12); border-radius: var(--radius); padding: 18px 16px; }
+.about__facts strong { display: block; font-family: 'Cormorant Garamond', serif; font-variant-numeric: lining-nums; font-size: 1.75rem; font-weight: 600; line-height: 1.1; color: var(--forest); margin-bottom: 8px; }
+.about__facts span { display: block; font-size: .85rem; font-weight: 600; line-height: 1.45; color: var(--leaf); }
+.about__card { margin: 0; background: var(--cream); border-radius: var(--radius-lg); padding: clamp(32px, 5vw, 56px); text-align: center; box-shadow: 0 30px 60px -30px rgba(25,57,28,.35); }
+.about__card img { width: min(78%, 360px); height: auto; margin: 0 auto 28px; display: block; }
+.about__card figcaption { text-align: left; }
+.about__card figcaption span { display: block; width: 40px; height: 2px; background: var(--gold); margin-bottom: 14px; }
+.about__card figcaption p { color: var(--forest); line-height: 1.7; }
+@media (max-width: 900px) { .about__layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .about__facts { grid-template-columns: 1fr; } .about__facts strong { font-size: 1.6rem; } }
