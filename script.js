@@ -145,6 +145,79 @@
 
   }
 
+
+  /* ---------- Menü bağlantıları: animasyonlu kaydırma ---------- */
+  const easeIO = (x) => (x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2);
+  const headerOffset = () => (header ? header.getBoundingClientRect().height : 0) + 12;
+  let scrollAnim = 0;
+  const smoothTo = (target, hash) => {
+    const startY = window.scrollY;
+    const endY = Math.max(0, (target ? target.getBoundingClientRect().top + startY - headerOffset() : 0));
+    const dist = Math.abs(endY - startY);
+    const arrive = () => {
+      if (hash) history.replaceState(null, "", hash);
+      if (target && target.classList) {
+        target.classList.remove("is-arrived"); void target.offsetWidth; target.classList.add("is-arrived");
+        setTimeout(() => target.classList.remove("is-arrived"), 1200);
+      }
+    };
+    if (reduceMotion || dist < 4) { window.scrollTo({ top: endY, behavior: "auto" }); arrive(); return; }
+    const dur = Math.min(1300, Math.max(650, 450 + dist * 0.22));
+    const t0 = performance.now();
+    cancelAnimationFrame(scrollAnim);
+    document.documentElement.style.scrollBehavior = "auto";
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, startY + (endY - startY) * easeIO(k));
+      if (k < 1) scrollAnim = requestAnimationFrame(step);
+      else { document.documentElement.style.scrollBehavior = ""; arrive(); }
+    };
+    scrollAnim = requestAnimationFrame(step);
+  };
+  // kullanıcı tekerlek/dokunma ile müdahale ederse animasyonu bırak
+  ["wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, () => {
+    if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = 0; document.documentElement.style.scrollBehavior = ""; }
+  }, { passive: true }));
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(a.getAttribute("href"), location.href);
+    if (url.origin !== location.origin || a.target === "_blank" || a.hasAttribute("download")) return;
+    const samePage = url.pathname.replace(/index\.html$/, "") === location.pathname.replace(/index\.html$/, "");
+    if (samePage && (url.hash || a.getAttribute("href") === "#")) {
+      const target = url.hash && url.hash.length > 1 ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash.length > 1 && !target) return;
+      e.preventDefault();
+      smoothTo(target, url.hash.length > 1 ? url.hash : location.pathname);
+      return;
+    }
+    // başka sayfaya geçiş: yumuşak çıkış
+    if (!samePage && /\.html$|\/$/.test(url.pathname) && !reduceMotion) {
+      e.preventDefault();
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { location.href = url.href; }, 300);
+    }
+  });
+  window.addEventListener("pageshow", () => document.body.classList.remove("is-leaving"));
+
+  /* ---------- Menüde bulunulan bölümü işaretle ---------- */
+  const spyLinks = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const spySections = spyLinks.map((a) => (a.getAttribute("href").length > 1 ? document.querySelector(a.getAttribute("href")) : null));
+  if (spyLinks.length) {
+    const spy = () => {
+      const y = window.scrollY + headerOffset() + window.innerHeight * 0.25;
+      let idx = 0, best = -1;
+      spySections.forEach((sec, i) => { if (sec && sec.offsetTop <= y && sec.offsetTop > best) { best = sec.offsetTop; idx = i; } });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        const last = spySections.length - 1; if (spySections[last]) idx = last;
+      }
+      spyLinks.forEach((a, i) => a.classList.toggle("is-active", i === idx));
+    };
+    spy();
+    window.addEventListener("scroll", spy, { passive: true });
+  }
+
   const yr = document.getElementById("year"); if (yr) yr.textContent = new Date().getFullYear();
 })();
 
