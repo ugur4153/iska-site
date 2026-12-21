@@ -596,8 +596,7 @@ body.is-leaving main, body.is-leaving footer { opacity: 0; transform: translateY
 .section.is-arrived .section-head > *:nth-child(3) { animation-delay: .16s; }
 @keyframes arrive { from { opacity: .35; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro { display: none; }
-  html.intro-on body::after { display: none; }
+  .intro__bg, .intro__logo { transition-duration: .9s !important; }
   .reveal .eyebrow::before { width: 28px; }
   .project-card.reveal .project-card__media img { transform: none; }
 }
