@@ -37,6 +37,88 @@
   }
 
   /* ---------- Arsa mı, altın mı? ---------- */
+  /* ===== Fiyat hesaplama =====
+     Fiyatlar (Kasım 2026): Bağtepe 300 m² 990.000 ₺ – 577 m² 1.930.500 ₺; Haydar 258 m² 836.000 ₺ – 322 m² 1.131.900 ₺;
+     Göbel 300 m² için 600.000 ₺'den başlayan; Karakoçlu fiyatı yok (bize yazın). Güncellemek için yalnızca bu tabloyu değiştirin. */
+  const PC = {
+    gobel:     { de: "de", name: "Göbel",     loc: "Kepsut", min: 300, max: 495, from: 2000 },
+    bagtepe:   { de: "de", name: "Bağtepe",   loc: "Kepsut", min: 300, max: 577, u: [3300, 3346] },
+    haydar:    { de: "da", name: "Haydar",    loc: "Manyas", min: 258, max: 322, u: [3240, 3515] },
+    karakoclu: { de: "da", name: "Karakoçlu", loc: "Devrek", min: null, max: null }
+  };
+  const pcRange = document.getElementById("pcRange");
+  if (pcRange) {
+    const fmt = new Intl.NumberFormat("tr-TR");
+    const r5 = v => Math.round(v / 5000) * 5000;
+    const m2In = document.getElementById("pcM2");
+    const list = document.getElementById("pcList");
+    const lead = document.getElementById("pcLead"), sub = document.getElementById("pcSub"), wa = document.getElementById("pcWa");
+    const keys = Object.keys(PC);
+    list.innerHTML = keys.map(k => `<li data-k="${k}"><span class="cmp__name">${PC[k].name} <small style="font-weight:500;color:var(--ink-2)">${PC[k].loc}</small></span><span class="cmp__bar"><i></i></span><span class="cmp__val"></span></li>`).join("");
+    const price = (p, m) => {
+      if (!p.min || m < p.min || m > p.max) return null;
+      if (p.from) return { v: r5(m * p.from), from: true };
+      const t = (m - p.min) / (p.max - p.min);
+      return { v: r5(m * (p.u[0] + (p.u[1] - p.u[0]) * t)) };
+    };
+    const draw = () => {
+      const k = document.querySelector('input[name="pcRegion"]:checked').value;
+      const p = PC[k];
+      const lo = +pcRange.min, hi = +pcRange.max;
+      const m = Math.max(lo, Math.min(hi, Math.round(+pcRange.value)));
+      pcRange.style.setProperty("--p", ((m - lo) / (hi - lo)) * 100 + "%");
+      const prices = keys.map(x => price(PC[x], m));
+      const unit = q => q.from || (q.u ? Math.round((q.u[0] + q.u[1]) / 2) : null);
+      const top = Math.max(...keys.map(x => unit(PC[x]) || 0));
+      [...list.children].forEach((li, i) => {
+        const q = PC[keys[i]], u = unit(q);
+        li.classList.toggle("is-land", keys[i] === k);
+        li.classList.toggle("is-off", !u);
+        li.querySelector(".cmp__bar i").style.width = u ? Math.max(4, (u / top) * 100) + "%" : "0";
+        li.querySelector(".cmp__val").textContent = u ? fmt.format(u) + " ₺/m²" + (q.from ? "’den" : "") : "Fiyat için yazın";
+      });
+      const x = price(p, m);
+      let msg;
+      if (x) {
+        lead.innerHTML = `${p.name}’${p.de} ${m} m² arsa: <strong>${x.from ? fmt.format(x.v) + " ₺’den başlayan" : "ortalama " + fmt.format(x.v) + " ₺"}</strong>`;
+        sub.textContent = x.from ? `${p.name}’${p.de} parseller ${p.min}–${p.max} m² arasında.` : `Metrekaresi yaklaşık ${fmt.format(Math.round(x.v / m))} ₺ · ${p.name}’${p.de} parseller ${p.min}–${p.max} m² arasında.`;
+        msg = `Merhaba, ${p.name} (${p.loc}) projesinde yaklaşık ${m} m² arsa için bilgi almak istiyorum.`;
+      } else if (p.min) {
+        lead.innerHTML = `${p.name}’${p.de} parseller <strong>${p.min}–${p.max} m²</strong> arasında.`;
+        sub.textContent = `${m} m² için bu projede parsel yok; büyüklüğü ${p.min}–${p.max} m² arasına getirin ya da bize yazın.`;
+        msg = `Merhaba, ${p.name} (${p.loc}) projesinde yaklaşık ${m} m² arsa arıyorum, bilgi almak istiyorum.`;
+      } else {
+        lead.innerHTML = `${p.name} için <strong>güncel fiyatı</strong> WhatsApp’tan iletelim.`;
+        sub.textContent = `${p.name}’${p.de} 42 müstakil tapulu, konut imarlı parsel var.`;
+        msg = `Merhaba, ${p.name} (${p.loc}) projesinde yaklaşık ${m} m² arsa için fiyat bilgisi almak istiyorum.`;
+      }
+      wa.href = "https://wa.me/905452154246?text=" + encodeURIComponent(msg);
+    };
+    const minEl = document.getElementById("pcMin"), maxEl = document.getElementById("pcMax");
+    const setRange = k => {
+      const p = PC[k], lo = p.min || 250, hi = p.max || 600;
+      const v = Math.round((lo + hi) / 2);
+      pcRange.min = m2In.min = lo; pcRange.max = m2In.max = hi;
+      pcRange.value = m2In.value = v;
+      minEl.textContent = lo + " m²"; maxEl.textContent = hi + " m²";
+    };
+    pcRange.addEventListener("input", () => { m2In.value = pcRange.value; draw(); });
+    m2In.addEventListener("input", () => { const v = +m2In.value; if (v >= +pcRange.min && v <= +pcRange.max) { pcRange.value = v; draw(); } });
+    m2In.addEventListener("change", () => { const v = Math.max(+pcRange.min, Math.min(+pcRange.max, +m2In.value || +pcRange.min)); m2In.value = v; pcRange.value = v; draw(); });
+    const bgImgs = [...document.querySelectorAll(".pc__bg img")], cap = document.getElementById("pcCap");
+    const showBg = k => {
+      bgImgs.forEach(img => {
+        const on = img.dataset.k === k;
+        if (on && !img.classList.contains("on")) { img.classList.remove("on"); void img.offsetWidth; }
+        img.classList.toggle("on", on);
+      });
+      if (cap) cap.textContent = `${PC[k].name} · ${PC[k].loc} — havadan görünüm`;
+    };
+    document.querySelectorAll('input[name="pcRegion"]').forEach(r => r.addEventListener("change", () => { setRange(r.value); showBg(r.value); draw(); }));
+    setRange(document.querySelector('input[name="pcRegion"]:checked').value);
+    draw();
+  }
+
   const cmpRange = document.getElementById("cmpRange");
   if (cmpRange) {
     const tl = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
