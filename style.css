@@ -662,3 +662,6 @@ body.is-leaving main, body.is-leaving footer { opacity: 0; transform: translateY
   .pc .section-head { padding-top: min(56vw, 300px); }
 }
 .pc__cap { text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+
+.pc__regions { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+@media (max-width: 760px) { .pc__regions { grid-template-columns: repeat(2, 1fr); } }

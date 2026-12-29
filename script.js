@@ -39,12 +39,13 @@
   /* ---------- Arsa mı, altın mı? ---------- */
   /* ===== Fiyat hesaplama =====
      Fiyatlar (Kasım 2026): Bağtepe 300 m² 990.000 ₺ – 577 m² 1.930.500 ₺; Haydar 258 m² 836.000 ₺ – 322 m² 1.131.900 ₺;
-     Göbel 300 m² için 600.000 ₺'den başlayan; Karakoçlu fiyatı yok (bize yazın). Güncellemek için yalnızca bu tabloyu değiştirin. */
+     Göbel 300 m² için 600.000 ₺'den başlayan; Karakoçlu fiyatı yok (bize yazın); Güleş (Oksijen Etabı, Ara 2026) 424 m² 222.300 ₺ – 848 m² 476.300 ₺. Güncellemek için yalnızca bu tabloyu değiştirin. */
   const PC = {
     bagtepe:   { de: "de", name: "Bağtepe",   loc: "Kepsut", min: 300, max: 577, u: [3300, 3346] },
     haydar:    { de: "da", name: "Haydar",    loc: "Manyas", min: 258, max: 322, u: [3240, 3515] },
     gobel:     { de: "de", name: "Göbel",     loc: "Kepsut", min: 300, max: 495, from: 2000 },
-    karakoclu: { de: "da", name: "Karakoçlu", loc: "Devrek", min: null, max: null }
+    karakoclu: { de: "da", name: "Karakoçlu", loc: "Devrek", min: null, max: null },
+    artvin:    { de: "te", name: "Güleş",     loc: "Ardanuç", min: 412, max: 848, u: [524, 562] }
   };
   const pcRange = document.getElementById("pcRange");
   if (pcRange) {
